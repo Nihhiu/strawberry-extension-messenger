@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Bundle server
+        run: npm run bundle
+
+      - name: Verify tag matches manifest version
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const tag = process.env.GITHUB_REF_NAME;
+          const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+          if (tag !== `v${manifest.version}`) {
+            console.error(`Tag ${tag} does not match manifest.json version v${manifest.version}`);
+            process.exit(1);
+          }
+          console.log(`Tag ${tag} matches manifest.json version ${manifest.version}`);
+          '
+
+      - name: Build package
+        run: |
+          VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8')).version")
+          STAGE=$(mktemp -d)
+          cp manifest.json "$STAGE/manifest.json"
+          cp build/server.mjs "$STAGE/server.mjs"
+          cp LICENSE "$STAGE/LICENSE"
+          mkdir -p release
+          (cd "$STAGE" && zip -r -X "$GITHUB_WORKSPACE/release/messenger-${VERSION}.zip" manifest.json server.mjs LICENSE)
+          unzip -l "release/messenger-${VERSION}.zip"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "JSON.parse(require('node:fs').readFileSync('manifest.json', 'utf8')).version")
+          gh release create "$GITHUB_REF_NAME" \
+            "release/messenger-${VERSION}.zip" \
+            --title "Messenger extension v${VERSION}" \
+            --generate-notes
