@@ -15,6 +15,15 @@
   "capabilities": [
     "sendText"
   ],
+  "formatting": {
+    "rules": {
+      "bold": { "type": "wrap", "start": "*", "end": "*" },
+      "italic": { "type": "wrap", "start": "_", "end": "_" },
+      "strikethrough": { "type": "wrap", "start": "~", "end": "~" },
+      "code": { "type": "wrap", "start": "`", "end": "`" }
+    },
+    "combinations": [["bold", "italic", "strikethrough", "code"]]
+  },
   "auth": {
     "type": "cookies",
     "fields": [
