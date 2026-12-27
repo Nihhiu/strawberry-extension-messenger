@@ -1,7 +1,7 @@
 {
   "id": "com.strawberry.messenger",
   "name": "Messenger (spike)",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Messenger extension (work in progress). Copy the c_user and xs cookies from messenger.com (DevTools → Application → Cookies) and paste them into Strawberry — chats and sending aren't available yet.",
   "platform": {
     "name": "Messenger",
@@ -11,7 +11,7 @@
   "transport": "sidecar",
   "entrypoint": "server.mjs",
   "endpoint": "http://127.0.0.1:8794",
-  "protocol": "bridge/1.1",
+  "protocol": "bridge/1.7",
   "capabilities": [
     "sendText"
   ],
