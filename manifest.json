@@ -1,7 +1,7 @@
 {
   "id": "com.strawberry.messenger",
   "name": "Messenger (spike)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Messenger extension (work in progress). Copy the c_user and xs cookies from messenger.com (DevTools → Application → Cookies) and paste them into Strawberry — chats and sending aren't available yet.",
   "platform": {
     "name": "Messenger",
