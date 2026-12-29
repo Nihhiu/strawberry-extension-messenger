@@ -1,0 +1,28 @@
+[package]
+name = "strawberry-extension-messenger"
+version = "0.3.0"
+edition = "2021"
+description = "Strawberry Messenger bridge (Rust sidecar, Bridge v1.7)"
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+# Aggressive release profile: the whole point of this port is a small,
+# low-memory sidecar (idle RSS target <= 15 MB vs ~62 MB for the Node bridge).
+[profile.release]
+opt-level = 2
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
