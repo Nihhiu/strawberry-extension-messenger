@@ -20,7 +20,7 @@ Provenance: extracted from [Nihhiu/Strawberry](https://github.com/Nihhiu/Strawbe
 
 ## Install (Strawberry catalog)
 
-In Strawberry: **Settings → Extensions → Add extension → Catalog and packages**, add the catalog URL that lists this extension, then install the package (`.zip`) for your OS — Windows x64 (`server.exe`), Linux x64 and macOS arm64 (`server`) packages, each with `manifest.json` + binary + `LICENSE` at its root. The core restores the executable bit on Unix. (The catalog schema currently has a single package URL per extension, so per-OS selection in the catalog comes later — until then use the manual `.zip` import with the right platform package.) Requires Strawberry desktop (sidecar packages run locally; the core launches the binary over stdio).
+In Strawberry: **Settings → Extensions → Add extension** and install Messenger from the official catalog (Strawberry desktop 1.2.0 or newer). The app picks the package for your platform automatically (Windows x64, Linux x64, macOS Intel or Apple Silicon); each package contains `manifest.json`, the binary (`server.exe` on Windows, `server` on Linux/macOS) and `LICENSE` at its root. A per-platform `.zip` can also be imported manually under advanced options. Requires Strawberry desktop (sidecar packages run locally; the core launches the binary over stdio).
 
 ## Local development
 
@@ -49,7 +49,7 @@ The bridge keeps the cookie in `cookie.txt` inside the session folder (`STRAWBER
 
 1. Bump the same version in `Cargo.toml` and `manifest.json`, commit.
 2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. GitHub Actions (`.github/workflows/release.yml`) verifies the tag matches both `manifest.json` and `Cargo.toml`, then a matrix job per platform (Windows x64, Linux x64, macOS arm64) runs `cargo test`, builds the release binary for its target and uploads `messenger-<version>-<platform>.zip` (`manifest.json` + binary + `LICENSE` at zip root, non-ZIP64). A final job publishes all three packages in one GitHub Release.
+3. GitHub Actions (`.github/workflows/release.yml`) verifies the tag matches both `manifest.json` and `Cargo.toml`, then a matrix job per platform (Windows x64, Linux x64, macOS Intel, macOS Apple Silicon) runs `cargo test`, builds the release binary for its target and uploads `messenger-<version>-<platform>.zip` (`manifest.json` + binary + `LICENSE` at zip root, non-ZIP64). A final job publishes the four packages in one GitHub Release.
 
 Rollback: tag `v0.2.0` still holds the Node implementation.
 
