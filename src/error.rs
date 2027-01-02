@@ -25,6 +25,13 @@ impl BridgeError {
     pub fn bad_gateway(message: impl Into<String>) -> Self {
         Self::new(message, 502)
     }
+    /// Sessão rejeitada pelo upstream (padrão IG): 502 com marcador
+    /// SESSION_EXPIRED no texto para a app distinguir de erro genérico.
+    pub fn session_expired(status: u16) -> Self {
+        Self::bad_gateway(format!(
+            "SESSION_EXPIRED: sessão do Messenger rejeitada ({status}) — cookie expirado ou checkpoint pendente; importa um cookie novo do browser"
+        ))
+    }
 }
 
 impl fmt::Display for BridgeError {

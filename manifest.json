@@ -1,11 +1,11 @@
 {
   "id": "com.strawberry.messenger",
-  "name": "Messenger (spike)",
-  "version": "0.3.0",
-  "description": "Messenger extension (work in progress). Copy the c_user and xs cookies from messenger.com (DevTools → Application → Cookies) and paste them into Strawberry — chats and sending aren't available yet.",
+  "name": "Messenger",
+  "version": "0.4.0",
+  "description": "Messenger extension (experimental). Log in via the web window or paste the c_user and xs cookies from facebook.com/messages (DevTools → Application → Cookies). Chats, sending and read receipts go through the Messenger web protocol — unofficials bridges like this can break or get the account flagged; use at your own risk.",
   "platform": {
     "name": "Messenger",
-    "color": "#E1306C",
+    "color": "#0064D1",
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgODAxLjU5NTQ2NTczMDU2NDUiIHdpZHRoPSIyNDk1IiBoZWlnaHQ9IjI1MDAiPjxyYWRpYWxHcmFkaWVudCBpZD0iYSIgY3g9IjEwMS45IiBjeT0iODA5IiByPSIxLjEiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoODAwIDAgMCAtODAwIC04MTM4NiA2NDgwMDApIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDlmIi8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI2EwMzNmZiIvPjxzdG9wIG9mZnNldD0iLjkiIHN0b3AtY29sb3I9IiNmZjUyODAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjcwNjEiLz48L3JhZGlhbEdyYWRpZW50PjxwYXRoIGZpbGw9InVybCgjYSkiIGQ9Ik00MDAgMEMxNzQuNyAwIDAgMTY1LjEgMCAzODhjMCAxMTYuNiA0Ny44IDIxNy40IDEyNS42IDI4NyA2LjUgNS44IDEwLjUgMTQgMTAuNyAyMi44bDIuMiA3MS4yYTMyIDMyIDAgMCAwIDQ0LjkgMjguM2w3OS40LTM1YzYuNy0zIDE0LjMtMy41IDIxLjQtMS42IDM2LjUgMTAgNzUuMyAxNS40IDExNS44IDE1LjQgMjI1LjMgMCA0MDAtMTY1LjEgNDAwLTM4OFM2MjUuMyAwIDQwMCAweiIvPjxwYXRoIGZpbGw9IiNGRkYiIGQ9Ik0xNTkuOCA1MDEuNWwxMTcuNS0xODYuNGE2MCA2MCAwIDAgMSA4Ni44LTE2bDkzLjUgNzAuMWEyNCAyNCAwIDAgMCAyOC45LS4xbDEyNi4yLTk1LjhjMTYuOC0xMi44IDM4LjggNy40IDI3LjYgMjUuM0w1MjIuNyA0ODQuOWE2MCA2MCAwIDAgMS04Ni44IDE2bC05My41LTcwLjFhMjQgMjQgMCAwIDAtMjguOS4xbC0xMjYuMiA5NS44Yy0xNi44IDEyLjgtMzguOC03LjMtMjcuNS0yNS4yeiIvPjwvc3ZnPg=="
   },
   "transport": "sidecar",
@@ -13,7 +13,8 @@
   "endpoint": "http://127.0.0.1:8794",
   "protocol": "bridge/1.7",
   "capabilities": [
-    "sendText"
+    "sendText",
+    "readReceipts"
   ],
   "formatting": {
     "rules": {
@@ -26,6 +27,17 @@
   },
   "auth": {
     "type": "cookies",
+    "webLogin": {
+      "url": "https://www.facebook.com/messages/",
+      "domains": [
+        "facebook.com",
+        "messenger.com"
+      ],
+      "cookies": [
+        "c_user",
+        "xs"
+      ]
+    },
     "fields": [
       {
         "key": "cookie",
@@ -37,7 +49,8 @@
   },
   "permissions": [
     "network:127.0.0.1",
-    "network:www.messenger.com"
+    "network:www.messenger.com",
+    "network:www.facebook.com"
   ],
   "sessionDirHint": ".strawberry-bridges/sessions/",
   "kind": "provider"

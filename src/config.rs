@@ -8,6 +8,18 @@ pub struct Config {
     pub poll_ms: u64,
     pub stdio: bool,
     pub bridge_token: Option<String>,
+    /// Modo de diagnóstico dev-only (env `MESSENGER_DOCTOR`): ver
+    /// `doctor.rs`. Nunca muda o protocolo `bridge/1.7`.
+    pub doctor: bool,
+}
+
+/// `MESSENGER_DOCTOR`: só valores afirmativos explícitos ligam o modo
+/// (default desligado — caminho normal da bridge intacto).
+fn parse_doctor_flag(raw: Option<&str>) -> bool {
+    match raw {
+        Some(v) => matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"),
+        None => false,
+    }
 }
 
 fn env_nonempty(key: &str) -> Option<String> {
@@ -36,7 +48,7 @@ impl Config {
                 .and_then(|v| v.trim().parse().ok())
                 .unwrap_or(8794),
             api_base: env_nonempty("MESSENGER_API_BASE")
-                .unwrap_or_else(|| "https://www.messenger.com".to_string())
+                .unwrap_or_else(|| "https://www.facebook.com".to_string())
                 .trim_end_matches('/')
                 .to_string(),
             session_dir,
@@ -45,10 +57,27 @@ impl Config {
                 .map(|v| v == "stdio")
                 .unwrap_or(false),
             bridge_token: env_nonempty("STRAWBERRY_BRIDGE_TOKEN"),
+            doctor: parse_doctor_flag(std::env::var("MESSENGER_DOCTOR").ok().as_deref()),
         }
     }
 
     pub fn cookie_file(&self) -> PathBuf {
         self.session_dir.join("cookie.txt")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_doctor_flag;
+
+    #[test]
+    fn doctor_so_liga_com_valor_afirmativo() {
+        assert!(!parse_doctor_flag(None));
+        assert!(!parse_doctor_flag(Some("")));
+        assert!(!parse_doctor_flag(Some("0")));
+        assert!(!parse_doctor_flag(Some("false")));
+        assert!(parse_doctor_flag(Some("1")));
+        assert!(parse_doctor_flag(Some(" true ")));
+        assert!(parse_doctor_flag(Some("YES")));
     }
 }

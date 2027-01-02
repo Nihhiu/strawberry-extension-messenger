@@ -1,22 +1,22 @@
-# Strawberry Extension: Messenger (spike)
+# Strawberry Extension: Messenger
 
 Experimental Strawberry extension spike for Messenger, implemented in **Rust** as a standalone sidecar binary (`server.exe` on Windows) speaking Bridge v1.7 over **stdio (NDJSON)** and **HTTP/SSE** — same contract as the previous Node bridge, far lower memory (measured idle on Windows: ~13,5 MB working set / ~2,4 MB private vs ~62 MB WS / ~31 MB private for Node; binary ~2,3 MB).
 
-Provenance: extracted from [Nihhiu/Strawberry](https://github.com/Nihhiu/Strawberry) (`bridges/messenger` + shared `bridges/common` harness); Rust port mirrors `strawberry-extension-instagram`. License: GPL-3.0 (see `LICENSE`).
+Provenance: extracted from [Nihhiu/Strawberry](https://github.com/Nihhiu/Strawberry) (`bridges/messenger` + shared `bridges/common` harness); the Rust sidecar follows the same layout as the other official extensions. License: GPL-3.0 (see `LICENSE`).
 
 ## Status (EN)
 
-- **Spike / work in progress. Not usable for real chats yet.** No Messenger upstream has been validated, so this bridge deliberately does not fake conversations or sends.
-- **Login:** paste the `c_user` and `xs` cookies from messenger.com (DevTools → Application → Cookies). Both are required; the cookie is validated lightly against the configured base, then stored only in the local session folder (`cookie.txt`, written atomically).
-- **Current behaviour:** `/conversations` and `/conversations/:id/messages` return `[]`; send, edit and react return `501`. The served `/capabilities` is `[]` (zero capabilities), while `manifest.json` still declares `sendText` — an intentional, visible divergence until the upstream is validated.
-- **Next step to leave the spike (Fase 0):** capture real web traffic (secondary test account, DevTools/HAR) and validate bootstrap/inbox/thread/send endpoints and the E2EE stance — see `fixtures/README.md`. Only then do read/sync and sending land (polling every 60 s, like Instagram).
+- **Experimental and unofficial.** This bridge talks to Messenger through its web protocol. Chats, sending and read receipts work, but endpoints can change or expire the session and automation can put the account at risk. Use a secondary account.
+- **Login:** click **Sign in on the web** in Strawberry (1.3.0 or newer) to log in at Facebook/Messenger and capture the `c_user` and `xs` cookies, or paste them manually (DevTools → Application → Cookies). Both are required and stored only in the local session folder (`cookie.txt`, written atomically).
+- **Capabilities:** `sendText`, `readReceipts`. Conversations (DMs and groups), messages with pagination, sending, read receipts, groups/members, attachments and published links are supported. Edit, react, typing, delete and search return `501` (declared honestly); received media is listed but not downloaded.
+- **Polling:** conversations and threads sync every 60 s (`MESSENGER_POLL_MS`); new incoming messages are emitted as `message.created` events. An expired or invalid session is reported as `SESSION_EXPIRED` instead of an empty inbox.
 
 ## Estado (PT)
 
-- **Spike / em desenvolvimento. Ainda não serve para conversas reais.** Nenhum upstream do Messenger foi validado, por isso esta bridge não finge conversas nem envios.
-- **Login:** cola os cookies `c_user` e `xs` de messenger.com (DevTools → Application → Cookies). Ambos são obrigatórios; o cookie é validado levemente contra a base configurada e fica só na pasta de sessão local (`cookie.txt`, escrita atómica).
-- **Comportamento atual:** `/conversations` e mensagens devolvem `[]`; envio, edição e reações devolvem `501`. `/capabilities` servido é `[]`, enquanto o `manifest.json` declara `sendText` — divergência intencional e visível até o upstream ser validado.
-- **Próximo passo para sair do spike (Fase 0):** capturar tráfego web real (conta secundária de teste, DevTools/HAR) e validar bootstrap/inbox/thread/send e a posição E2EE — ver `fixtures/README.md`. Só então leitura/sync e envio entram (polling de 60 s, como o Instagram).
+- **Experimental e não-oficial.** Esta bridge fala com o Messenger através do protocolo web. Conversas, envio e confirmações de leitura funcionam, mas os endpoints podem mudar ou a sessão expirar e a automação pode pôr a conta em risco. Usa uma conta secundária.
+- **Login:** clica em **Entrar na web** no Strawberry (1.3.0 ou mais recente) para iniciar sessão no Facebook/Messenger e obter os cookies `c_user` e `xs`, ou cola-os manualmente (DevTools → Application → Cookies). Ambos são obrigatórios e ficam apenas na pasta de sessão local (`cookie.txt`, escrita atómica).
+- **Capacidades:** `sendText`, `readReceipts`. Conversas (DMs e grupos), mensagens com paginação, envio, confirmações de leitura, grupos/membros, anexos e publicações com links são suportados. Editar, reagir, typing, apagar e pesquisar devolvem `501` honesto; media recebida é listada mas não descarregada.
+- **Polling:** conversas e threads sincronizam a cada 60 s (`MESSENGER_POLL_MS`); mensagens novas são emitidas como eventos `message.created`. Uma sessão expirada ou inválida é reportada como `SESSION_EXPIRED` em vez de uma inbox vazia.
 
 ## Install (Strawberry catalog)
 

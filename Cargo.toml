@@ -1,6 +1,6 @@
 [package]
 name = "strawberry-extension-messenger"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 description = "Strawberry Messenger bridge (Rust sidecar, Bridge v1.7)"
 license = "GPL-3.0-only"

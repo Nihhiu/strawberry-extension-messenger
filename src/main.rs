@@ -1,23 +1,20 @@
-// Strawberry — bridge Messenger (spike) sobre a web, em Rust: sidecar
+// Strawberry — bridge Messenger sobre a web, em Rust: sidecar
 // binário standalone (stdio + HTTP).
 //
-// Estado: SPIKE / EXPERIMENTAL e não-oficial, upstream NÃO validado.
-// O que este porte prova: o fluxo completo de extensão (importar cookie ->
-// persistir sessão local -> estado de login -> remoção limpa) com paridade
-// comportamental face ao antigo server.mjs, por uma fração da memória
-// (sem runtime V8). send/edit/react devolvem 501 honesto até existir um
-// cliente upstream testado contra a API real do Messenger (ver
-// messenger.rs e o README). O cliente de rede vive isolado em
-// messenger.rs; a cookie vive apenas em SESSION_DIR (fora da app).
-// Helpers de normalização e campos de estado pensados para as Fases 2-3
-// (upstream real) ainda não têm chamadores no spike — sem isto o build
-// afoga-se em dead_code em vez de mostrar avisos reais.
+// Estado: EXPERIMENTAL e não-oficial. O upstream é o protocolo
+// LightSpeed (GraphQL) do Messenger web, reimplementado em Rust
+// (messenger.rs + ls.rs); sem sessão guardada, nada é inventado:
+// conversations/messages servem o que o sync trouxer. O cliente de
+// rede vive isolado em messenger.rs; o cookie vive apenas em
+// SESSION_DIR (fora da app).
 #![allow(dead_code)]
 
 mod config;
 mod dispatch;
+mod doctor;
 mod error;
 mod http;
+mod ls;
 mod messenger;
 mod normalize;
 mod state;
@@ -33,6 +30,13 @@ fn main() {
     let port = config.port;
     let app = state::App::new(config);
 
+    // Diagnóstico dev-only (MESSENGER_DOCTOR): corre variantes do 1.º
+    // sync contra a sessão existente e sai — sem polling, sem
+    // servidor HTTP/stdio, sem tocar no protocolo bridge/1.7.
+    if app.config.doctor {
+        std::process::exit(doctor::run(&app));
+    }
+
     if poll_ms > 0 {
         let app_poll = Arc::clone(&app);
         std::thread::spawn(move || loop {
@@ -44,7 +48,7 @@ fn main() {
     if stdio_mode {
         stdio::run(app);
     } else {
-        eprintln!("[messenger] spike em http://127.0.0.1:{port} (sem upstream validado)");
+        eprintln!("[messenger] bridge em http://127.0.0.1:{port}");
         http::run(app);
     }
 }
